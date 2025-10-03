@@ -55,17 +55,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // attach click handler to spin button
   const spinBtn = document.getElementById('spinButton');
-  // If the wheel has already been spun on this device, disable the button
-  if (localStorage.getItem('decoyWheelSpun') === 'true') {
-    spinBtn.classList.add('disabled');
-    spinBtn.textContent = 'Already Spun';
-  } else {
-    spinBtn.addEventListener('click', spinWheel);
-  }
+  /*
+   * Attach the click handler for the spin button.  During testing we
+   * intentionally ignore any prior spins recorded in localStorage so
+   * that the page can be refreshed and used repeatedly.  For the
+   * production build simply restore the commented localStorage logic
+   * to disable the button after one use.
+   */
+  spinBtn.addEventListener('click', spinWheel);
   // close modal handler
   document.getElementById('closeModal').addEventListener('click', () => {
     document.getElementById('modal').style.display = 'none';
   });
+
+  // Remove or comment out any temporary test calls here.  The modal
+  // is now shown only when a spin completes.
 
   // TEMPORARY TEST: after 1 second, show a test modal for the first
   // segment to verify that modals display correctly.  This will be
@@ -198,10 +202,19 @@ function spinWheel() {
   // allows us to display the result after the animation completes even
   // if requestAnimationFrame callbacks are throttled.
   const finalAngle = startRotation + targetDelta;
-  const normalized = ((finalAngle % 360) + 360) % 360;
+  // Normalise the final angle to [0, 360) and compute the size of
+  // each segment in degrees.  To correctly identify the winning
+  // segment we offset the angle by half a segment so that the wedge
+  // centred on the pointer is chosen rather than the one just past
+  // the pointer.  We then invert the index because the wheel spins
+  // clockwise while our segments are enumerated clockwise from 12
+  // o'clock (-90 degrees).  The addition of segments.length in the
+  // final modulus ensures a non‑negative result for all angles.
   const segmentAngle = 360 / segments.length;
-  const floorVal = Math.floor(normalized / segmentAngle);
-  const winnerIndex = (segments.length - floorVal) % segments.length;
+  const normalizedAngle = ((finalAngle % 360) + 360) % 360;
+  const adjustedAngle = (normalizedAngle + segmentAngle / 2) % 360;
+  const rawIndex = Math.floor(adjustedAngle / segmentAngle);
+  const winnerIndex = (segments.length - 1 - rawIndex + segments.length) % segments.length;
 
   // Easing function for a smooth deceleration.  We use an easeOutCubic
   // curve: f(t) = 1 - (1 - t)^3.
@@ -232,14 +245,20 @@ function spinWheel() {
   // (200ms) to ensure the animation has completed before showing the
   // modal.
   setTimeout(() => {
-    currentRotation = normalized;
+    // persist the wheel's rotation so the next spin continues from this
+    // stopping position.  use normalizedAngle instead of the old
+    // variable name (normalized) to avoid a ReferenceError.
+    currentRotation = normalizedAngle;
     showResultModal(segments[winnerIndex]);
     spinning = false;
-    // Mark that the wheel has been spun on this device and disable the spin button
-    localStorage.setItem('decoyWheelSpun', 'true');
-    const spinBtn = document.getElementById('spinButton');
-    spinBtn.classList.add('disabled');
-    spinBtn.textContent = 'Already Spun';
+    // In production you can uncomment the following lines to mark that
+    // the wheel has been spun on this device and disable the spin
+    // button.  During testing we leave the button enabled so the
+    // viewer can spin multiple times without refreshing.
+    // localStorage.setItem('decoyWheelSpun', 'true');
+    // const spinBtn = document.getElementById('spinButton');
+    // spinBtn.classList.add('disabled');
+    // spinBtn.textContent = 'Already Spun';
   }, duration + 200);
 }
 
@@ -256,29 +275,16 @@ function showResultModal(segment) {
   const qrContainer = document.getElementById('qrCode');
   nameSpan.textContent = segment.text;
   qrContainer.innerHTML = '';
-  // Generate a QR code image via Google's Chart API.  This
-  // approach avoids needing a local QR code library and works over
-  // simple image tags.  See: https://developers.google.com/chart/infographics/docs/qr_codes
-  const qrImg = document.createElement('img');
-  const qrData = encodeURIComponent('DECOY - ' + segment.text);
-  qrImg.src = `https://chart.googleapis.com/chart?cht=qr&chs=200x200&chl=${qrData}`;
-  qrImg.alt = segment.text;
-  qrImg.width = 150;
-  qrImg.height = 150;
-  // If the QR code fails to load (for example when offline), hide the
-  // image and display a fallback message so the user knows why the code
-  // is missing.  Without this handler a broken image icon would be shown.
-  qrImg.onerror = function() {
-    // remove the broken image
-    this.style.display = 'none';
-    // insert a descriptive placeholder
-    const msg = document.createElement('p');
-    msg.textContent = 'QR code unavailable offline';
-    msg.style.fontSize = '14px';
-    msg.style.color = '#663d12';
-    msg.style.marginTop = '20px';
-    qrContainer.appendChild(msg);
-  };
-  qrContainer.appendChild(qrImg);
+  // For the modified version we display the Decoy logo instead of a
+  // QR code.  This creates a consistent brand experience across
+  // different prize results and avoids dependency on external QR code
+  // generation services.  The image is scaled to fit within the
+  // container while preserving its aspect ratio.
+  const img = document.createElement('img');
+  img.src = 'decoy_logo.png';
+  img.alt = 'Decoy Logo';
+  img.style.maxWidth = '100%';
+  img.style.height = 'auto';
+  qrContainer.appendChild(img);
   modal.style.display = 'flex';
 }
