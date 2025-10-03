@@ -1,0 +1,166 @@
+/*
+ * Global styles for the Decoy prize wheel page.
+ *
+ * The body is covered in a repeating camouflage tile derived from
+ * the original artwork.  Typography uses simple system fonts and
+ * generous sizing to capture the playful, bold spirit of the poster.
+ */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body {
+  background-image: url('camo_bg.png');
+  background-size: 200px 200px;
+  background-repeat: repeat;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f7e9c8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.header h1 {
+  font-family: 'Arial Black', Gadget, sans-serif;
+  font-size: 64px;
+  line-height: 1.1;
+  color: #f7e9c8;
+  margin: 0;
+}
+
+.header h2 {
+  font-family: 'Arial Black', Gadget, sans-serif;
+  font-size: 80px;
+  letter-spacing: 6px;
+  margin: 10px 0 0 0;
+  color: #f7e9c8;
+}
+
+.header .location {
+  font-size: 20px;
+  letter-spacing: 2px;
+  margin: 5px 0 20px 0;
+  color: #f7e9c8;
+}
+
+/* container for the wheel and pointer */
+#wheelContainer {
+  position: relative;
+  width: 500px;
+  height: 500px;
+}
+
+/* pointer shape at the top of the wheel */
+#pointer {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 24px solid transparent;
+  border-right: 24px solid transparent;
+  border-bottom: 44px solid #c79a3a;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+}
+
+/* spin button styling */
+#spinButton {
+  margin-top: 40px;
+  padding: 18px 32px;
+  border: 4px solid #f7e9c8;
+  border-radius: 40px;
+  background-color: #a87a2e;
+  color: #f7e9c8;
+  font-family: 'Arial Black', Gadget, sans-serif;
+  font-size: 32px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.3s ease;
+}
+
+#spinButton:hover {
+  background-color: #b68b3e;
+}
+
+/* Disabled spin button state for devices that have already spun */
+#spinButton.disabled {
+  background-color: #4d3b21;
+  border-color: #5e5037;
+  cursor: default;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* modal overlay and content */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.65);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.modal-content {
+  background-color: #fcf4df;
+  padding: 30px 20px;
+  border-radius: 10px;
+  text-align: center;
+  min-width: 280px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+  color: #663d12;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 36px;
+  font-family: 'Arial Black', Gadget, sans-serif;
+  color: #663d12;
+}
+
+.modal-content p {
+  margin: 0 0 12px 0;
+  font-size: 22px;
+}
+
+/* Larger font for the prize name to make it stand out */
+#prizeName {
+  font-weight: bold;
+  font-size: 28px;
+}
+
+.modal-content #qrCode {
+  margin: 0 auto;
+  width: 150px;
+  height: 150px;
+}
+
+.modal-content button {
+  margin-top: 20px;
+  padding: 10px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 4px;
+  background-color: #c79a3a;
+  color: #fff;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.modal-content button:hover {
+  background-color: #a87a2e;
+}

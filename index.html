@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decoy – Spin and Win</title>
+  <!--
+    This page implements a self‑contained prize wheel for the Decoy restaurant.
+    The wheel design draws inspiration from the provided artwork – including
+    the camouflage backdrop, warm brown colour palette and playful typographic
+    treatment.  The wheel itself is rendered once on an HTML canvas and then
+    animated via CSS transforms to create a convincing spin effect.  Once the
+    spin has completed the landing wedge is determined, a QR code is
+    generated on the fly and presented to the guest inside a modal overlay.
+  -->
+  <link rel="stylesheet" href="style.css" />
+  <!-- The QR codes shown in the modal are generated on the fly using
+       Google’s Chart API and therefore do not require a local library. -->
+</head>
+<body>
+  <div class="header">
+    <h1>Spin and&nbsp;Win!</h1>
+    <h2>DECOY</h2>
+    <p class="location">Gainesville, Georgia</p>
+  </div>
+  <div id="wheelContainer">
+    <!-- pointer sits on top of the wheel -->
+    <div id="pointer"></div>
+    <canvas id="wheelcanvas" width="500" height="500"></canvas>
+  </div>
+  <div id="spinButton">Spin&nbsp;to&nbsp;Win!</div>
+
+  <!-- prize modal; hidden by default -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h2>Congratulations!</h2>
+      <p>You won: <span id="prizeName"></span></p>
+      <div id="qrCode"></div>
+      <button id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
