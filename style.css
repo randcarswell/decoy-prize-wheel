@@ -54,14 +54,21 @@ body {
 #wheelContainer {
   position: relative;
   /*
-    Use a flexible size for the wheel so it scales down on small screens.  The
-    wheel will occupy up to 90% of the viewport width but never exceed
-    500px.  Its height matches its width to maintain a square aspect ratio.
+    Keep the wheel centred in its parent.  The container will never exceed
+    500px on either axis and will scale responsively down to 90% of the
+    viewport width on small screens.  We explicitly set both width and
+    height using the CSS `min()` function so that the wheel remains a
+    perfect square and does not overflow the viewport on mobile devices.
   */
-  width: 90vw;
-  max-width: 500px;
-  height: 90vw;
-  max-height: 500px;
+  /*
+   * Limit the wheel to 80% of the viewport width (capped at 500px) so it
+   * doesn't dominate the screen on mobile devices.  Reducing both
+   * dimensions ensures the spin button remains visible below the wheel.
+   */
+  width: min(80vw, 500px);
+  height: min(80vw, 500px);
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* pointer shape at the top of the wheel */
@@ -112,18 +119,23 @@ body {
   .header .location {
     font-size: 16px;
   }
-  /* Scale down the pointer on small screens */
-  #pointer {
-    top: -12px;
-    border-left: 6vw solid transparent;
-    border-right: 6vw solid transparent;
-    border-bottom: 10vw solid #c79a3a;
+  /* Shrink the wheel further on very small screens to ensure there is
+     space for the spin button and header.  Also adjust the pointer size
+     and spacing appropriately. */
+  #wheelContainer {
+    width: min(70vw, 500px);
+    height: min(70vw, 500px);
   }
-  /* Reduce the size of the spin button */
+  #pointer {
+    top: -4vw;
+    border-left: 4vw solid transparent;
+    border-right: 4vw solid transparent;
+    border-bottom: 6vw solid #c79a3a;
+  }
   #spinButton {
-    margin-top: 20px;
-    padding: 14px 24px;
-    font-size: 22px;
+    margin-top: 16px;
+    padding: 12px 20px;
+    font-size: 18px;
     border-width: 3px;
   }
   #spinButton.disabled {
@@ -132,25 +144,25 @@ body {
   /* Scale the modal content on mobile */
   .modal-content {
     width: 90%;
-    max-width: 320px;
+    max-width: 300px;
     padding: 20px 10px;
   }
   .modal-content h2 {
-    font-size: 32px;
+    font-size: 28px;
   }
   .modal-content p {
-    font-size: 18px;
+    font-size: 16px;
   }
   #prizeName {
-    font-size: 26px;
+    font-size: 24px;
   }
   .modal-content #qrCode {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    height: 100px;
   }
   .modal-content button {
     font-size: 14px;
-    padding: 8px 20px;
+    padding: 8px 18px;
   }
 }
 
